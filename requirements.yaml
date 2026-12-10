@@ -1,0 +1,498 @@
+schema_version: 2
+project:
+  name: test
+  scenario: ''
+  objective: ''
+gns3:
+  url: http://127.0.0.1:3081/v3
+  project_id: 5b0987f0-3778-49a8-92c2-9e41819c5329
+  project_name: test
+devices:
+  R1:
+    role: router
+    platform: ios
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: routed
+      address: 172.16.12.1/30
+      description: R1-R2
+    - name: GigabitEthernet0/1
+      mode: routed
+      description: R1-SW1 trunk parent
+    - name: GigabitEthernet0/1.10
+      mode: subinterface
+      vlan: 10
+      address: 10.10.10.1/24
+      description: HQ Employees
+    - name: GigabitEthernet0/1.20
+      mode: subinterface
+      vlan: 20
+      address: 10.10.20.1/24
+      description: HQ Management
+    management:
+      address: 192.168.122.201/24
+      interface: GigabitEthernet0/3
+    gns3:
+      name: R1
+      template_id: ac9ca4de-4def-49b5-8e05-2494e6aeaa3f
+  R2:
+    role: router
+    platform: ios
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: routed
+      address: 172.16.12.2/30
+      description: R1-R2
+    - name: GigabitEthernet0/1
+      mode: routed
+      address: 172.16.23.1/30
+      description: R2-R3
+    management:
+      address: 192.168.122.202/24
+      interface: GigabitEthernet0/3
+    gns3:
+      name: R2
+      template_id: ac9ca4de-4def-49b5-8e05-2494e6aeaa3f
+  R3:
+    role: router
+    platform: ios
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: routed
+      address: 172.16.23.2/30
+      description: R2-R3
+    - name: GigabitEthernet0/1
+      mode: routed
+      address: 172.16.34.1/30
+      description: R3-R4
+    management:
+      address: 192.168.122.203/24
+      interface: GigabitEthernet0/3
+    gns3:
+      name: R3
+      template_id: ac9ca4de-4def-49b5-8e05-2494e6aeaa3f
+  R4:
+    role: router
+    platform: ios
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: routed
+      address: 172.16.34.2/30
+      description: R3-R4
+    - name: GigabitEthernet0/1
+      mode: routed
+      address: 172.16.45.1/30
+      description: R4-R5
+    management:
+      address: 192.168.122.204/24
+      interface: GigabitEthernet0/3
+    gns3:
+      name: R4
+      template_id: ac9ca4de-4def-49b5-8e05-2494e6aeaa3f
+  R5:
+    role: router
+    platform: ios
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: routed
+      address: 172.16.45.2/30
+      description: R4-R5
+    - name: GigabitEthernet0/1
+      mode: routed
+      description: R5-SW2 trunk parent
+    - name: GigabitEthernet0/1.10
+      mode: subinterface
+      vlan: 10
+      address: 10.10.30.1/24
+      description: Branch Employees
+    - name: GigabitEthernet0/1.20
+      mode: subinterface
+      vlan: 20
+      address: 10.10.40.1/24
+      description: Branch Management
+    management:
+      address: 192.168.122.205/24
+      interface: GigabitEthernet0/3
+    gns3:
+      name: R5
+      template_id: ac9ca4de-4def-49b5-8e05-2494e6aeaa3f
+  SW1:
+    role: switch
+    platform: ios
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: trunk
+      allowed_vlans:
+      - 10
+      - 20
+    - name: GigabitEthernet0/1
+      mode: access
+      vlan: 10
+    - name: GigabitEthernet0/2
+      mode: access
+      vlan: 10
+    - name: GigabitEthernet0/3
+      mode: access
+      vlan: 20
+    management:
+      address: 192.168.122.206/24
+      interface: GigabitEthernet3/3
+      vlan: 999
+    gns3:
+      name: SW1
+      template_id: 1c4b862a-9f29-4060-bb95-fb81f2106541
+  SW2:
+    role: switch
+    platform: ios
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: trunk
+      allowed_vlans:
+      - 10
+      - 20
+    - name: GigabitEthernet0/1
+      mode: access
+      vlan: 10
+    - name: GigabitEthernet0/2
+      mode: access
+      vlan: 10
+    - name: GigabitEthernet0/3
+      mode: access
+      vlan: 20
+    management:
+      address: 192.168.122.207/24
+      interface: GigabitEthernet3/3
+      vlan: 999
+    gns3:
+      name: SW2
+      template_id: 1c4b862a-9f29-4060-bb95-fb81f2106541
+  PC1:
+    role: host
+    platform: linux
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 10.10.10.11/24
+      gateway: 10.10.10.1
+    gns3: {}
+  PC2:
+    role: host
+    platform: linux
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 10.10.10.12/24
+      gateway: 10.10.10.1
+    gns3: {}
+  PC3:
+    role: host
+    platform: linux
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 10.10.20.11/24
+      gateway: 10.10.20.1
+    gns3: {}
+  PC4:
+    role: host
+    platform: linux
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 10.10.30.11/24
+      gateway: 10.10.30.1
+    gns3: {}
+  PC5:
+    role: host
+    platform: linux
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 10.10.30.12/24
+      gateway: 10.10.30.1
+    gns3: {}
+  PC6:
+    role: host
+    platform: linux
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 10.10.40.11/24
+      gateway: 10.10.40.1
+    gns3: {}
+links:
+- endpoints:
+  - device: R1
+    interface: GigabitEthernet0/0
+  - device: R2
+    interface: GigabitEthernet0/0
+- endpoints:
+  - device: R2
+    interface: GigabitEthernet0/1
+  - device: R3
+    interface: GigabitEthernet0/0
+- endpoints:
+  - device: R3
+    interface: GigabitEthernet0/1
+  - device: R4
+    interface: GigabitEthernet0/0
+- endpoints:
+  - device: R4
+    interface: GigabitEthernet0/1
+  - device: R5
+    interface: GigabitEthernet0/0
+- endpoints:
+  - device: R1
+    interface: GigabitEthernet0/1
+  - device: SW1
+    interface: GigabitEthernet0/0
+- endpoints:
+  - device: R5
+    interface: GigabitEthernet0/1
+  - device: SW2
+    interface: GigabitEthernet0/0
+- endpoints:
+  - device: SW1
+    interface: GigabitEthernet0/1
+  - device: PC1
+    interface: eth0
+- endpoints:
+  - device: SW1
+    interface: GigabitEthernet0/2
+  - device: PC2
+    interface: eth0
+- endpoints:
+  - device: SW1
+    interface: GigabitEthernet0/3
+  - device: PC3
+    interface: eth0
+- endpoints:
+  - device: SW2
+    interface: GigabitEthernet0/1
+  - device: PC4
+    interface: eth0
+- endpoints:
+  - device: SW2
+    interface: GigabitEthernet0/2
+  - device: PC5
+    interface: eth0
+- endpoints:
+  - device: SW2
+    interface: GigabitEthernet0/3
+  - device: PC6
+    interface: eth0
+vlans:
+- id: 10
+  name: Employees
+  devices:
+  - SW1
+  - SW2
+- id: 20
+  name: Management
+  devices:
+  - SW1
+  - SW2
+routing:
+- protocol: eigrp
+  asn: 100
+  devices:
+    R1:
+      networks:
+      - 172.16.12.0/30
+      - 10.10.10.0/24
+      - 10.10.20.0/24
+      passive_interfaces:
+      - GigabitEthernet0/1.10
+      - GigabitEthernet0/1.20
+    R2:
+      networks:
+      - 172.16.12.0/30
+      - 172.16.23.0/30
+    R3:
+      networks:
+      - 172.16.23.0/30
+      - 172.16.34.0/30
+    R4:
+      networks:
+      - 172.16.34.0/30
+      - 172.16.45.0/30
+    R5:
+      networks:
+      - 172.16.45.0/30
+      - 10.10.30.0/24
+      - 10.10.40.0/24
+      passive_interfaces:
+      - GigabitEthernet0/1.10
+      - GigabitEthernet0/1.20
+access_lists:
+- name: EMPLOYEE_BLOCK_MGMT
+  device: R1
+  interface: GigabitEthernet0/1.10
+  direction: in
+  rules:
+  - seq: 10
+    action: permit
+    protocol: icmp
+    source: 10.10.20.0/24
+    destination: 10.10.10.0/24
+    icmp_type: echo-reply
+  - seq: 19
+    action: permit
+    protocol: icmp
+    source: 10.10.10.0/24
+    destination: 10.10.20.0/24
+    icmp_type: echo-reply
+  - seq: 20
+    action: deny
+    protocol: icmp
+    source: 10.10.10.0/24
+    destination: 10.10.20.0/24
+  - seq: 29
+    action: permit
+    protocol: icmp
+    source: 10.10.10.0/24
+    destination: 10.10.40.0/24
+    icmp_type: echo-reply
+  - seq: 30
+    action: deny
+    protocol: icmp
+    source: 10.10.10.0/24
+    destination: 10.10.40.0/24
+  - seq: 100
+    action: permit
+    protocol: ip
+    source: any
+    destination: any
+- name: EMPLOYEE_BLOCK_MGMT
+  device: R5
+  interface: GigabitEthernet0/1.10
+  direction: in
+  rules:
+  - seq: 10
+    action: permit
+    protocol: icmp
+    source: 10.10.40.0/24
+    destination: 10.10.30.0/24
+    icmp_type: echo-reply
+  - seq: 19
+    action: permit
+    protocol: icmp
+    source: 10.10.30.0/24
+    destination: 10.10.20.0/24
+    icmp_type: echo-reply
+  - seq: 20
+    action: deny
+    protocol: icmp
+    source: 10.10.30.0/24
+    destination: 10.10.20.0/24
+  - seq: 29
+    action: permit
+    protocol: icmp
+    source: 10.10.30.0/24
+    destination: 10.10.40.0/24
+    icmp_type: echo-reply
+  - seq: 30
+    action: deny
+    protocol: icmp
+    source: 10.10.30.0/24
+    destination: 10.10.40.0/24
+  - seq: 100
+    action: permit
+    protocol: ip
+    source: any
+    destination: any
+verification:
+- id: vlans
+  kind: vlans
+- id: neighbors_R1
+  kind: adjacency
+  device: R1
+  protocol: eigrp
+  expected_neighbors:
+  - 172.16.12.2
+- id: neighbors_R2
+  kind: adjacency
+  device: R2
+  protocol: eigrp
+  expected_neighbors:
+  - 172.16.12.1
+  - 172.16.23.2
+- id: neighbors_R3
+  kind: adjacency
+  device: R3
+  protocol: eigrp
+  expected_neighbors:
+  - 172.16.23.1
+  - 172.16.34.2
+- id: neighbors_R4
+  kind: adjacency
+  device: R4
+  protocol: eigrp
+  expected_neighbors:
+  - 172.16.34.1
+  - 172.16.45.2
+- id: neighbors_R5
+  kind: adjacency
+  device: R5
+  protocol: eigrp
+  expected_neighbors:
+  - 172.16.45.1
+- id: route_R1_branch
+  kind: route
+  device: R1
+  network: 10.10.30.0/24
+  protocol: eigrp
+- id: route_R5_hq
+  kind: route
+  device: R5
+  network: 10.10.10.0/24
+  protocol: eigrp
+- id: emp_to_emp
+  kind: ping
+  source: PC1
+  destination: 10.10.30.11
+  expect: allow
+- id: mgmt_to_mgmt
+  kind: ping
+  source: PC3
+  destination: 10.10.40.11
+  expect: allow
+- id: mgmt_to_emp
+  kind: ping
+  source: PC3
+  destination: 10.10.10.11
+  expect: allow
+- id: emp_to_mgmt_hq
+  kind: ping
+  source: PC1
+  destination: 10.10.20.11
+  expect: deny
+  positive_control: emp_to_emp
+  deny_counter:
+    device: R1
+    acl: EMPLOYEE_BLOCK_MGMT
+    sequence: 20
+- id: emp_to_mgmt_branch
+  kind: ping
+  source: PC4
+  destination: 10.10.40.11
+  expect: deny
+  positive_control: emp_to_emp
+  deny_counter:
+    device: R5
+    acl: EMPLOYEE_BLOCK_MGMT
+    sequence: 30
+performance:
+  ping_check: emp_to_emp
+  adjacency_checks:
+  - neighbors_R1
+  - neighbors_R2
+  - neighbors_R3
+  - neighbors_R4
+  - neighbors_R5
+  stable_samples: 2
+  timeout: 180
+management_network:
+  cidr: 192.168.122.0/24
+  switch_name: Automation-Fabric
+  nat_name: Controller-NAT
