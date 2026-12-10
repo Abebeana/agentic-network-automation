@@ -1,0 +1,145 @@
+schema_version: 2
+project:
+  name: MVP-Network
+  scenario: Two-segment workshop
+  objective: Apply network intent to a new topology and verify its routing and policy.
+  members: []
+  reflection: ''
+gns3:
+  url: http://127.0.0.1:3081/v3
+  project_id: null
+  project_name: MVP-Network
+management_network:
+  cidr: 192.168.122.0/24
+  switch_name: Automation-Fabric
+  nat_name: Controller-NAT
+devices:
+  Border:
+    role: router
+    platform: ios
+    management:
+      address: 192.168.122.201/24
+      interface: GigabitEthernet0/3
+    gns3:
+      name: Border
+    interfaces:
+    - name: GigabitEthernet0/1
+      mode: routed
+    - name: GigabitEthernet0/1.10
+      mode: subinterface
+      vlan: 10
+      address: 10.20.10.1/24
+    - name: GigabitEthernet0/1.20
+      mode: subinterface
+      vlan: 20
+      address: 10.20.20.1/24
+  Office:
+    role: switch
+    platform: ios
+    management:
+      address: 192.168.122.211/24
+      interface: GigabitEthernet0/3
+      vlan: 999
+    gns3:
+      name: Office
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: trunk
+      allowed_vlans:
+      - 10
+      - 20
+    - name: GigabitEthernet0/1
+      mode: access
+      vlan: 10
+    - name: GigabitEthernet0/2
+      mode: access
+      vlan: 20
+  Endpoint1:
+    role: host
+    platform: linux
+    gns3:
+      name: Endpoint1
+      image: nssa/host:1
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 10.20.10.10/24
+      gateway: 10.20.10.1
+  Endpoint2:
+    role: host
+    platform: linux
+    gns3:
+      name: Endpoint2
+      image: nssa/host:1
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 10.20.20.10/24
+      gateway: 10.20.20.1
+links:
+- endpoints:
+  - device: Border
+    interface: GigabitEthernet0/1
+  - device: Office
+    interface: GigabitEthernet0/0
+- endpoints:
+  - device: Office
+    interface: GigabitEthernet0/1
+  - device: Endpoint1
+    interface: eth0
+- endpoints:
+  - device: Office
+    interface: GigabitEthernet0/2
+  - device: Endpoint2
+    interface: eth0
+vlans:
+- id: 10
+  name: Segment_10
+  devices:
+  - Office
+- id: 20
+  name: Segment_20
+  devices:
+  - Office
+routing: []
+access_lists:
+- name: SEGMENT_POLICY
+  device: Border
+  interface: GigabitEthernet0/1.10
+  direction: in
+  rules:
+  - seq: 10
+    action: deny
+    protocol: tcp
+    source: 10.20.10.0/24
+    destination: 10.20.20.10/32
+    destination_port: 22
+  - seq: 20
+    action: permit
+    protocol: ip
+    source: any
+    destination: any
+verification:
+- id: vlans
+  kind: vlans
+- id: between_segments
+  kind: ping
+  source: Endpoint1
+  destination: 10.20.20.10
+  expect: allow
+- id: policy_block
+  kind: tcp
+  source: Endpoint1
+  destination: 10.20.20.10
+  port: 22
+  expect: deny
+  positive_control: between_segments
+  deny_counter:
+    device: Border
+    acl: SEGMENT_POLICY
+    sequence: 10
+performance:
+  ping_check: between_segments
+  adjacency_checks: []
+  stable_samples: 2
+  timeout: 180

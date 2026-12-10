@@ -1,0 +1,395 @@
+schema_version: 2
+project:
+  name: Branch-Network
+  scenario: Branch offices and shared services
+  objective: Apply network intent to a new topology and verify its routing and policy.
+  members: []
+  reflection: ''
+gns3:
+  url: http://127.0.0.1:3081/v3
+  project_id: null
+  project_name: Branch-Network
+management_network:
+  cidr: 192.168.122.0/24
+  switch_name: Automation-Fabric
+  nat_name: Controller-NAT
+devices:
+  Border:
+    role: router
+    platform: ios
+    management:
+      address: 192.168.122.201/24
+      interface: GigabitEthernet0/3
+    gns3:
+      name: Border
+    interfaces:
+    - name: GigabitEthernet0/1
+      mode: routed
+    - name: GigabitEthernet0/1.10
+      mode: subinterface
+      vlan: 10
+      address: 10.20.10.1/24
+    - name: GigabitEthernet0/1.20
+      mode: subinterface
+      vlan: 20
+      address: 10.20.20.1/24
+    - name: GigabitEthernet0/0
+      mode: routed
+      address: 172.20.1.1/30
+  Transit:
+    role: router
+    platform: ios
+    management:
+      address: 192.168.122.202/24
+      interface: GigabitEthernet0/3
+    gns3:
+      name: Transit
+    interfaces:
+    - name: GigabitEthernet0/1
+      mode: routed
+    - name: GigabitEthernet0/1.30
+      mode: subinterface
+      vlan: 30
+      address: 10.21.30.1/24
+    - name: GigabitEthernet0/1.40
+      mode: subinterface
+      vlan: 40
+      address: 10.21.40.1/24
+    - name: GigabitEthernet0/0
+      mode: routed
+      address: 172.20.1.2/30
+    - name: GigabitEthernet0/2
+      mode: routed
+      address: 172.20.2.1/30
+  Remote:
+    role: router
+    platform: ios
+    management:
+      address: 192.168.122.203/24
+      interface: GigabitEthernet0/3
+    gns3:
+      name: Remote
+    interfaces:
+    - name: GigabitEthernet0/1
+      mode: routed
+    - name: GigabitEthernet0/1.50
+      mode: subinterface
+      vlan: 50
+      address: 10.22.50.1/24
+    - name: GigabitEthernet0/1.60
+      mode: subinterface
+      vlan: 60
+      address: 10.22.60.1/24
+    - name: GigabitEthernet0/0
+      mode: routed
+      address: 172.20.2.2/30
+  Office:
+    role: switch
+    platform: ios
+    management:
+      address: 192.168.122.211/24
+      interface: GigabitEthernet0/3
+      vlan: 999
+    gns3:
+      name: Office
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: trunk
+      allowed_vlans:
+      - 10
+      - 20
+    - name: GigabitEthernet0/1
+      mode: access
+      vlan: 10
+    - name: GigabitEthernet0/2
+      mode: access
+      vlan: 20
+  Services:
+    role: switch
+    platform: ios
+    management:
+      address: 192.168.122.212/24
+      interface: GigabitEthernet0/3
+      vlan: 999
+    gns3:
+      name: Services
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: trunk
+      allowed_vlans:
+      - 30
+      - 40
+    - name: GigabitEthernet0/1
+      mode: access
+      vlan: 30
+    - name: GigabitEthernet0/2
+      mode: access
+      vlan: 40
+  Workshop:
+    role: switch
+    platform: ios
+    management:
+      address: 192.168.122.213/24
+      interface: GigabitEthernet0/3
+      vlan: 999
+    gns3:
+      name: Workshop
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: trunk
+      allowed_vlans:
+      - 50
+      - 60
+    - name: GigabitEthernet0/1
+      mode: access
+      vlan: 50
+    - name: GigabitEthernet0/2
+      mode: access
+      vlan: 60
+  Endpoint1:
+    role: host
+    platform: linux
+    gns3:
+      name: Endpoint1
+      image: nssa/host:1
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 10.20.10.10/24
+      gateway: 10.20.10.1
+  Endpoint2:
+    role: host
+    platform: linux
+    gns3:
+      name: Endpoint2
+      image: nssa/host:1
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 10.20.20.10/24
+      gateway: 10.20.20.1
+  Endpoint3:
+    role: host
+    platform: linux
+    gns3:
+      name: Endpoint3
+      image: nssa/host:1
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 10.21.30.10/24
+      gateway: 10.21.30.1
+  Endpoint4:
+    role: host
+    platform: linux
+    gns3:
+      name: Endpoint4
+      image: nssa/host:1
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 10.21.40.10/24
+      gateway: 10.21.40.1
+  Endpoint5:
+    role: host
+    platform: linux
+    gns3:
+      name: Endpoint5
+      image: nssa/host:1
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 10.22.50.10/24
+      gateway: 10.22.50.1
+  Endpoint6:
+    role: host
+    platform: linux
+    gns3:
+      name: Endpoint6
+      image: nssa/host:1
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 10.22.60.10/24
+      gateway: 10.22.60.1
+links:
+- endpoints:
+  - device: Border
+    interface: GigabitEthernet0/1
+  - device: Office
+    interface: GigabitEthernet0/0
+- endpoints:
+  - device: Office
+    interface: GigabitEthernet0/1
+  - device: Endpoint1
+    interface: eth0
+- endpoints:
+  - device: Office
+    interface: GigabitEthernet0/2
+  - device: Endpoint2
+    interface: eth0
+- endpoints:
+  - device: Transit
+    interface: GigabitEthernet0/1
+  - device: Services
+    interface: GigabitEthernet0/0
+- endpoints:
+  - device: Services
+    interface: GigabitEthernet0/1
+  - device: Endpoint3
+    interface: eth0
+- endpoints:
+  - device: Services
+    interface: GigabitEthernet0/2
+  - device: Endpoint4
+    interface: eth0
+- endpoints:
+  - device: Remote
+    interface: GigabitEthernet0/1
+  - device: Workshop
+    interface: GigabitEthernet0/0
+- endpoints:
+  - device: Workshop
+    interface: GigabitEthernet0/1
+  - device: Endpoint5
+    interface: eth0
+- endpoints:
+  - device: Workshop
+    interface: GigabitEthernet0/2
+  - device: Endpoint6
+    interface: eth0
+- endpoints:
+  - device: Border
+    interface: GigabitEthernet0/0
+  - device: Transit
+    interface: GigabitEthernet0/0
+- endpoints:
+  - device: Transit
+    interface: GigabitEthernet0/2
+  - device: Remote
+    interface: GigabitEthernet0/0
+vlans:
+- id: 10
+  name: Segment_10
+  devices:
+  - Office
+- id: 20
+  name: Segment_20
+  devices:
+  - Office
+- id: 30
+  name: Segment_30
+  devices:
+  - Services
+- id: 40
+  name: Segment_40
+  devices:
+  - Services
+- id: 50
+  name: Segment_50
+  devices:
+  - Workshop
+- id: 60
+  name: Segment_60
+  devices:
+  - Workshop
+routing:
+- protocol: eigrp
+  asn: 77
+  devices:
+    Border:
+      networks:
+      - 10.20.10.0/24
+      - 10.20.20.0/24
+      - 172.20.1.0/30
+      passive_interfaces:
+      - GigabitEthernet0/1.10
+      - GigabitEthernet0/1.20
+      router_id: 10.255.0.1
+    Transit:
+      networks:
+      - 10.21.30.0/24
+      - 10.21.40.0/24
+      - 172.20.1.0/30
+      - 172.20.2.0/30
+      passive_interfaces:
+      - GigabitEthernet0/1.30
+      - GigabitEthernet0/1.40
+      router_id: 10.255.0.2
+    Remote:
+      networks:
+      - 10.22.50.0/24
+      - 10.22.60.0/24
+      - 172.20.2.0/30
+      passive_interfaces:
+      - GigabitEthernet0/1.50
+      - GigabitEthernet0/1.60
+      router_id: 10.255.0.3
+access_lists:
+- name: SEGMENT_POLICY
+  device: Border
+  interface: GigabitEthernet0/1.10
+  direction: in
+  rules:
+  - seq: 10
+    action: deny
+    protocol: tcp
+    source: 10.20.10.0/24
+    destination: 10.22.60.10/32
+    destination_port: 22
+  - seq: 20
+    action: permit
+    protocol: ip
+    source: any
+    destination: any
+verification:
+- id: neighbors_Border
+  kind: adjacency
+  device: Border
+  protocol: eigrp
+  expected_neighbors:
+  - 172.20.1.2
+- id: neighbors_Transit
+  kind: adjacency
+  device: Transit
+  protocol: eigrp
+  expected_neighbors:
+  - 172.20.1.1
+  - 172.20.2.2
+- id: neighbors_Remote
+  kind: adjacency
+  device: Remote
+  protocol: eigrp
+  expected_neighbors:
+  - 172.20.2.1
+- id: vlans
+  kind: vlans
+- id: between_segments
+  kind: ping
+  source: Endpoint1
+  destination: 10.22.60.10
+  expect: allow
+- id: policy_block
+  kind: tcp
+  source: Endpoint1
+  destination: 10.22.60.10
+  port: 22
+  expect: deny
+  positive_control: between_segments
+  deny_counter:
+    device: Border
+    acl: SEGMENT_POLICY
+    sequence: 10
+- id: remote_route
+  kind: route
+  device: Border
+  network: 10.22.60.0/24
+  protocol: eigrp
+performance:
+  ping_check: between_segments
+  adjacency_checks:
+  - neighbors_Border
+  - neighbors_Transit
+  - neighbors_Remote
+  stable_samples: 2
+  timeout: 180
