@@ -1,0 +1,574 @@
+{
+  "devices": {
+    "R1": {
+      "role": "router",
+      "platform": "ios",
+      "interfaces": [
+        {
+          "name": "GigabitEthernet0/0",
+          "mode": "routed",
+          "address": "10.0.0.1/30"
+        },
+        {
+          "name": "GigabitEthernet0/1",
+          "mode": "routed"
+        },
+        {
+          "name": "GigabitEthernet0/1.10",
+          "mode": "subinterface",
+          "vlan": 10,
+          "address": "10.10.10.1/24"
+        },
+        {
+          "name": "GigabitEthernet0/1.20",
+          "mode": "subinterface",
+          "vlan": 20,
+          "address": "10.10.20.1/24"
+        },
+        {
+          "name": "GigabitEthernet0/1.30",
+          "mode": "subinterface",
+          "vlan": 30,
+          "address": "10.10.30.1/24"
+        },
+        {
+          "name": "GigabitEthernet0/1.40",
+          "mode": "subinterface",
+          "vlan": 40,
+          "address": "10.10.40.1/24"
+        }
+      ]
+    },
+    "R2": {
+      "role": "router",
+      "platform": "ios",
+      "interfaces": [
+        {
+          "name": "GigabitEthernet0/0",
+          "mode": "routed",
+          "address": "10.0.0.2/30"
+        },
+        {
+          "name": "GigabitEthernet0/1",
+          "mode": "routed",
+          "address": "10.0.0.5/30"
+        }
+      ]
+    },
+    "R3": {
+      "role": "router",
+      "platform": "ios",
+      "interfaces": [
+        {
+          "name": "GigabitEthernet0/0",
+          "mode": "routed",
+          "address": "10.0.0.6/30"
+        },
+        {
+          "name": "GigabitEthernet0/1",
+          "mode": "routed",
+          "address": "10.0.0.9/30"
+        }
+      ]
+    },
+    "R4": {
+      "role": "router",
+      "platform": "ios",
+      "interfaces": [
+        {
+          "name": "GigabitEthernet0/0",
+          "mode": "routed",
+          "address": "10.0.0.10/30"
+        },
+        {
+          "name": "GigabitEthernet0/1",
+          "mode": "routed",
+          "address": "10.0.0.13/30"
+        }
+      ]
+    },
+    "R5": {
+      "role": "router",
+      "platform": "ios",
+      "interfaces": [
+        {
+          "name": "GigabitEthernet0/0",
+          "mode": "routed",
+          "address": "10.0.0.14/30"
+        }
+      ]
+    },
+    "SW1": {
+      "role": "switch",
+      "platform": "ios",
+      "interfaces": [
+        {
+          "name": "GigabitEthernet0/0",
+          "mode": "trunk",
+          "allowed_vlans": [
+            10,
+            20,
+            30,
+            40
+          ]
+        },
+        {
+          "name": "GigabitEthernet0/1",
+          "mode": "trunk",
+          "allowed_vlans": [
+            10,
+            20,
+            30,
+            40
+          ]
+        }
+      ]
+    },
+    "SW2": {
+      "role": "switch",
+      "platform": "ios",
+      "interfaces": [
+        {
+          "name": "GigabitEthernet0/0",
+          "mode": "trunk",
+          "allowed_vlans": [
+            10,
+            20,
+            30,
+            40
+          ]
+        },
+        {
+          "name": "GigabitEthernet0/1",
+          "mode": "access",
+          "vlan": 10
+        },
+        {
+          "name": "GigabitEthernet0/2",
+          "mode": "access",
+          "vlan": 20
+        },
+        {
+          "name": "GigabitEthernet0/4",
+          "mode": "access",
+          "vlan": 30
+        },
+        {
+          "name": "GigabitEthernet0/5",
+          "mode": "access",
+          "vlan": 40
+        }
+      ]
+    },
+    "Student1": {
+      "role": "host",
+      "platform": "linux",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "mode": "host",
+          "address": "10.10.10.10/24",
+          "gateway": "10.10.10.1"
+        }
+      ]
+    },
+    "Teacher1": {
+      "role": "host",
+      "platform": "linux",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "mode": "host",
+          "address": "10.10.20.10/24",
+          "gateway": "10.10.20.1"
+        }
+      ]
+    },
+    "Admin1": {
+      "role": "host",
+      "platform": "linux",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "mode": "host",
+          "address": "10.10.30.10/24",
+          "gateway": "10.10.30.1"
+        }
+      ]
+    },
+    "HR1": {
+      "role": "host",
+      "platform": "linux",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "mode": "host",
+          "address": "10.10.40.10/24",
+          "gateway": "10.10.40.1"
+        }
+      ]
+    }
+  },
+  "links": [
+    {
+      "endpoints": [
+        {
+          "device": "R1",
+          "interface": "GigabitEthernet0/0"
+        },
+        {
+          "device": "R2",
+          "interface": "GigabitEthernet0/0"
+        }
+      ]
+    },
+    {
+      "endpoints": [
+        {
+          "device": "R2",
+          "interface": "GigabitEthernet0/1"
+        },
+        {
+          "device": "R3",
+          "interface": "GigabitEthernet0/0"
+        }
+      ]
+    },
+    {
+      "endpoints": [
+        {
+          "device": "R3",
+          "interface": "GigabitEthernet0/1"
+        },
+        {
+          "device": "R4",
+          "interface": "GigabitEthernet0/0"
+        }
+      ]
+    },
+    {
+      "endpoints": [
+        {
+          "device": "R4",
+          "interface": "GigabitEthernet0/1"
+        },
+        {
+          "device": "R5",
+          "interface": "GigabitEthernet0/0"
+        }
+      ]
+    },
+    {
+      "endpoints": [
+        {
+          "device": "R1",
+          "interface": "GigabitEthernet0/1"
+        },
+        {
+          "device": "SW1",
+          "interface": "GigabitEthernet0/0"
+        }
+      ]
+    },
+    {
+      "endpoints": [
+        {
+          "device": "SW1",
+          "interface": "GigabitEthernet0/1"
+        },
+        {
+          "device": "SW2",
+          "interface": "GigabitEthernet0/0"
+        }
+      ]
+    },
+    {
+      "endpoints": [
+        {
+          "device": "SW2",
+          "interface": "GigabitEthernet0/1"
+        },
+        {
+          "device": "Student1",
+          "interface": "eth0"
+        }
+      ]
+    },
+    {
+      "endpoints": [
+        {
+          "device": "SW2",
+          "interface": "GigabitEthernet0/2"
+        },
+        {
+          "device": "Teacher1",
+          "interface": "eth0"
+        }
+      ]
+    },
+    {
+      "endpoints": [
+        {
+          "device": "SW2",
+          "interface": "GigabitEthernet0/4"
+        },
+        {
+          "device": "Admin1",
+          "interface": "eth0"
+        }
+      ]
+    },
+    {
+      "endpoints": [
+        {
+          "device": "SW2",
+          "interface": "GigabitEthernet0/5"
+        },
+        {
+          "device": "HR1",
+          "interface": "eth0"
+        }
+      ]
+    }
+  ],
+  "vlans": [
+    {
+      "id": 10,
+      "name": "Students",
+      "devices": [
+        "SW1",
+        "SW2"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Teachers",
+      "devices": [
+        "SW1",
+        "SW2"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "Admin",
+      "devices": [
+        "SW1",
+        "SW2"
+      ]
+    },
+    {
+      "id": 40,
+      "name": "HR",
+      "devices": [
+        "SW1",
+        "SW2"
+      ]
+    }
+  ],
+  "routing": [
+    {
+      "protocol": "ospf",
+      "process_id": 1,
+      "devices": {
+        "R1": {
+          "router_id": "10.255.0.1",
+          "networks": [
+            {
+              "prefix": "10.0.0.0/30",
+              "area": 0
+            },
+            {
+              "prefix": "10.10.10.0/24",
+              "area": 0
+            },
+            {
+              "prefix": "10.10.20.0/24",
+              "area": 0
+            },
+            {
+              "prefix": "10.10.30.0/24",
+              "area": 0
+            },
+            {
+              "prefix": "10.10.40.0/24",
+              "area": 0
+            }
+          ],
+          "passive_interfaces": [
+            "GigabitEthernet0/1.10",
+            "GigabitEthernet0/1.20",
+            "GigabitEthernet0/1.30",
+            "GigabitEthernet0/1.40"
+          ]
+        },
+        "R2": {
+          "router_id": "10.255.0.2",
+          "networks": [
+            {
+              "prefix": "10.0.0.0/30",
+              "area": 0
+            },
+            {
+              "prefix": "10.0.0.4/30",
+              "area": 0
+            }
+          ]
+        },
+        "R3": {
+          "router_id": "10.255.0.3",
+          "networks": [
+            {
+              "prefix": "10.0.0.4/30",
+              "area": 0
+            },
+            {
+              "prefix": "10.0.0.8/30",
+              "area": 0
+            }
+          ]
+        },
+        "R4": {
+          "router_id": "10.255.0.4",
+          "networks": [
+            {
+              "prefix": "10.0.0.8/30",
+              "area": 0
+            },
+            {
+              "prefix": "10.0.0.12/30",
+              "area": 0
+            }
+          ]
+        },
+        "R5": {
+          "router_id": "10.255.0.5",
+          "networks": [
+            {
+              "prefix": "10.0.0.12/30",
+              "area": 0
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "access_lists": [
+    {
+      "name": "STUDENT_POLICY",
+      "device": "R1",
+      "interface": "GigabitEthernet0/1.10",
+      "direction": "in",
+      "rules": [
+        {
+          "seq": 10,
+          "action": "deny",
+          "protocol": "tcp",
+          "source": "10.10.10.0/24",
+          "destination": "10.10.30.10/32",
+          "destination_port": 22
+        },
+        {
+          "seq": 20,
+          "action": "permit",
+          "protocol": "ip",
+          "source": "any",
+          "destination": "any"
+        }
+      ]
+    }
+  ],
+  "verification": [
+    {
+      "id": "vlans",
+      "kind": "vlans"
+    },
+    {
+      "id": "student_to_teacher",
+      "kind": "ping",
+      "source": "Student1",
+      "destination": "10.10.20.10",
+      "expect": "allow"
+    },
+    {
+      "id": "student_to_hr",
+      "kind": "ping",
+      "source": "Student1",
+      "destination": "10.10.40.10",
+      "expect": "allow"
+    },
+    {
+      "id": "student_admin_ssh_block",
+      "kind": "tcp",
+      "source": "Student1",
+      "destination": "10.10.30.10",
+      "port": 22,
+      "expect": "deny",
+      "positive_control": "student_to_teacher",
+      "deny_counter": {
+        "device": "R1",
+        "acl": "STUDENT_POLICY",
+        "sequence": 10
+      }
+    },
+    {
+      "id": "neighbors_R1",
+      "kind": "adjacency",
+      "device": "R1",
+      "protocol": "ospf",
+      "expected_neighbors": [
+        "10.255.0.2"
+      ]
+    },
+    {
+      "id": "neighbors_R2",
+      "kind": "adjacency",
+      "device": "R2",
+      "protocol": "ospf",
+      "expected_neighbors": [
+        "10.255.0.1",
+        "10.255.0.3"
+      ]
+    },
+    {
+      "id": "neighbors_R3",
+      "kind": "adjacency",
+      "device": "R3",
+      "protocol": "ospf",
+      "expected_neighbors": [
+        "10.255.0.2",
+        "10.255.0.4"
+      ]
+    },
+    {
+      "id": "neighbors_R4",
+      "kind": "adjacency",
+      "device": "R4",
+      "protocol": "ospf",
+      "expected_neighbors": [
+        "10.255.0.3",
+        "10.255.0.5"
+      ]
+    },
+    {
+      "id": "neighbors_R5",
+      "kind": "adjacency",
+      "device": "R5",
+      "protocol": "ospf",
+      "expected_neighbors": [
+        "10.255.0.4"
+      ]
+    }
+  ],
+  "performance": {
+    "ping_check": "student_to_teacher",
+    "adjacency_checks": [
+      "neighbors_R1",
+      "neighbors_R2",
+      "neighbors_R3",
+      "neighbors_R4",
+      "neighbors_R5"
+    ],
+    "stable_samples": 2,
+    "timeout": 180
+  }
+}
