@@ -1,0 +1,70 @@
+hostname {{ hostname }}
+{% if ip_routing %}
+ip routing
+{% endif %}
+{% for vlan in vlans %}
+vlan {{ vlan.id }}
+ name {{ vlan.name }}
+{% endfor %}
+{% for acl in acls %}
+ip access-list extended {{ acl.name }}
+{% for rule in acl.rules %}
+ {{ acl_line(rule) }}
+{% endfor %}
+{% endfor %}
+{% for interface in interfaces %}
+interface {{ interface.name }}
+ description {{ interface.description }}
+{% if interface.mode == 'trunk' %}
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk allowed vlan {{ interface.allowed_vlans | join(',') }}
+{% elif interface.mode == 'access' %}
+ switchport mode access
+ switchport access vlan {{ interface.vlan }}
+ spanning-tree portfast
+{% else %}
+{% if interface.mode == 'subinterface' %}
+ encapsulation dot1Q {{ interface.vlan }}
+{% elif device_role == 'switch' and interface.mode == 'routed' %}
+ no switchport
+{% endif %}
+{% if interface.address %}
+ ip address {{ interface.address }} {{ interface.netmask }}
+{% else %}
+ no ip address
+{% endif %}
+{% endif %}
+{% if interface.acl_in %}
+ ip access-group {{ interface.acl_in }} in
+{% endif %}
+{% if interface.acl_out %}
+ ip access-group {{ interface.acl_out }} out
+{% endif %}
+ no shutdown
+{% endfor %}
+{% if eigrp %}
+router eigrp {{ eigrp.asn }}
+ no auto-summary
+{% if eigrp.router_id %}
+ eigrp router-id {{ eigrp.router_id }}
+{% endif %}
+{% for n in eigrp.networks %}
+ network {{ n.network }} {{ n.wildcard }}
+{% endfor %}
+{% for interface in eigrp.passive_interfaces %}
+ passive-interface {{ interface }}
+{% endfor %}
+{% endif %}
+{% if ospf %}
+router ospf {{ ospf.process_id }}
+{% if ospf.router_id %}
+ router-id {{ ospf.router_id }}
+{% endif %}
+{% for n in ospf.networks %}
+ network {{ n.network }} {{ n.wildcard }} area {{ n.area }}
+{% endfor %}
+{% for interface in ospf.passive_interfaces %}
+ passive-interface {{ interface }}
+{% endfor %}
+{% endif %}

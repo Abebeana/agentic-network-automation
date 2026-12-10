@@ -1,0 +1,583 @@
+schema_version: 2
+project:
+  name: NSSA443-School-Network-Automation
+  phase: 3
+  scenario: School campus network
+  objective: Separate students, teachers, school services, and administration while
+    allowing access to the learning management system.
+gns3:
+  url: http://127.0.0.1:3081/v3
+  project_id: null
+  project_name: Final-Multi-Router
+management_network:
+  cidr: 192.168.122.0/24
+  switch_name: Ansible-management
+  nat_name: Controller-SSH
+devices:
+  R1:
+    role: router
+    platform: ios
+    management:
+      address: 192.168.122.11/24
+      interface: GigabitEthernet0/3
+    gns3:
+      name: R1
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: routed
+      address: 10.0.12.1/30
+      description: R1-R2
+    - name: GigabitEthernet0/1
+      mode: routed
+      address: 10.0.13.1/30
+      description: R1-R3
+  R2:
+    role: router
+    platform: ios
+    management:
+      address: 192.168.122.12/24
+      interface: GigabitEthernet0/3
+    gns3:
+      name: R2
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: routed
+      address: 10.0.12.2/30
+      description: R1-R2
+    - name: GigabitEthernet0/1
+      mode: routed
+      address: 10.0.23.1/30
+      description: R2-R3
+    - name: GigabitEthernet0/2
+      mode: routed
+      address: 10.0.24.1/30
+      description: R2-R4
+  R3:
+    role: router
+    platform: ios
+    management:
+      address: 192.168.122.13/24
+      interface: GigabitEthernet0/3
+    gns3:
+      name: R3
+    interfaces:
+    - name: GigabitEthernet0/1
+      mode: routed
+      address: 10.0.13.2/30
+      description: R1-R3
+    - name: GigabitEthernet0/0
+      mode: routed
+      address: 10.0.23.2/30
+      description: R2-R3
+    - name: GigabitEthernet0/2
+      mode: routed
+      address: 10.0.35.1/30
+      description: R3-R5
+  R4:
+    role: router
+    platform: ios
+    management:
+      address: 192.168.122.14/24
+      interface: GigabitEthernet0/3
+    gns3:
+      name: R4
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: routed
+      address: 10.0.24.2/30
+      description: R2-R4
+    - name: GigabitEthernet0/1
+      mode: routed
+    - name: GigabitEthernet0/1.10
+      mode: subinterface
+      vlan: 10
+      address: 192.168.10.1/24
+      description: Students
+    - name: GigabitEthernet0/1.20
+      mode: subinterface
+      vlan: 20
+      address: 192.168.20.1/24
+      description: Teachers
+  R5:
+    role: router
+    platform: ios
+    management:
+      address: 192.168.122.15/24
+      interface: GigabitEthernet0/3
+    gns3:
+      name: R5
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: routed
+      address: 10.0.35.2/30
+      description: R3-R5
+    - name: GigabitEthernet0/1
+      mode: routed
+    - name: GigabitEthernet0/1.30
+      mode: subinterface
+      vlan: 30
+      address: 192.168.30.1/24
+      description: Learning_Services
+    - name: GigabitEthernet0/1.40
+      mode: subinterface
+      vlan: 40
+      address: 192.168.40.1/24
+      description: Administration
+  SW1:
+    role: switch
+    platform: ios
+    management:
+      address: 192.168.122.16/24
+      interface: GigabitEthernet0/3
+      vlan: 999
+    gns3:
+      name: SW1
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: trunk
+      allowed_vlans:
+      - 10
+      - 20
+    - name: GigabitEthernet0/1
+      mode: access
+      vlan: 10
+    - name: GigabitEthernet0/2
+      mode: access
+      vlan: 20
+  SW2:
+    role: switch
+    platform: ios
+    management:
+      address: 192.168.122.17/24
+      interface: GigabitEthernet0/3
+      vlan: 999
+    gns3:
+      name: SW2
+    interfaces:
+    - name: GigabitEthernet0/0
+      mode: trunk
+      allowed_vlans:
+      - 30
+      - 40
+    - name: GigabitEthernet0/1
+      mode: access
+      vlan: 30
+    - name: GigabitEthernet0/2
+      mode: access
+      vlan: 40
+  PC1:
+    role: host
+    platform: linux
+    gns3:
+      name: PC1
+      image: nssa/host:1
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 192.168.10.10/24
+      gateway: 192.168.10.1
+  PC2:
+    role: host
+    platform: linux
+    gns3:
+      name: PC2
+      image: nssa/host:1
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 192.168.20.10/24
+      gateway: 192.168.20.1
+  PC3:
+    role: host
+    platform: linux
+    gns3:
+      name: PC3
+      image: nssa/host:1
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 192.168.30.10/24
+      gateway: 192.168.30.1
+  PC4:
+    role: host
+    platform: linux
+    gns3:
+      name: PC4
+      image: nssa/host:1
+    interfaces:
+    - name: eth0
+      mode: host
+      address: 192.168.40.10/24
+      gateway: 192.168.40.1
+links:
+- endpoints:
+  - device: R1
+    interface: GigabitEthernet0/0
+  - device: R2
+    interface: GigabitEthernet0/0
+- endpoints:
+  - device: R1
+    interface: GigabitEthernet0/1
+  - device: R3
+    interface: GigabitEthernet0/1
+- endpoints:
+  - device: R2
+    interface: GigabitEthernet0/1
+  - device: R3
+    interface: GigabitEthernet0/0
+- endpoints:
+  - device: R2
+    interface: GigabitEthernet0/2
+  - device: R4
+    interface: GigabitEthernet0/0
+- endpoints:
+  - device: R3
+    interface: GigabitEthernet0/2
+  - device: R5
+    interface: GigabitEthernet0/0
+- endpoints:
+  - device: SW1
+    interface: GigabitEthernet0/0
+  - device: R4
+    interface: GigabitEthernet0/1
+- endpoints:
+  - device: SW2
+    interface: GigabitEthernet0/0
+  - device: R5
+    interface: GigabitEthernet0/1
+- endpoints:
+  - device: SW1
+    interface: GigabitEthernet0/1
+  - device: PC1
+    interface: eth0
+- endpoints:
+  - device: SW1
+    interface: GigabitEthernet0/2
+  - device: PC2
+    interface: eth0
+- endpoints:
+  - device: SW2
+    interface: GigabitEthernet0/1
+  - device: PC3
+    interface: eth0
+- endpoints:
+  - device: SW2
+    interface: GigabitEthernet0/2
+  - device: PC4
+    interface: eth0
+vlans:
+- id: 10
+  name: Students
+  devices:
+  - SW1
+- id: 20
+  name: Teachers
+  devices:
+  - SW1
+- id: 30
+  name: Learning_Services
+  devices:
+  - SW2
+- id: 40
+  name: Administration
+  devices:
+  - SW2
+routing:
+- protocol: eigrp
+  asn: 100
+  devices:
+    R1:
+      networks:
+      - 10.0.12.0/30
+      - 10.0.13.0/30
+    R2:
+      networks:
+      - 10.0.12.0/30
+      - 10.0.23.0/30
+      - 10.0.24.0/30
+    R3:
+      networks:
+      - 10.0.13.0/30
+      - 10.0.23.0/30
+      - 10.0.35.0/30
+    R4:
+      networks:
+      - 10.0.24.0/30
+      - 192.168.10.0/24
+      - 192.168.20.0/24
+      passive_interfaces:
+      - GigabitEthernet0/1.10
+      - GigabitEthernet0/1.20
+    R5:
+      networks:
+      - 10.0.35.0/30
+      - 192.168.30.0/24
+      - 192.168.40.0/24
+      passive_interfaces:
+      - GigabitEthernet0/1.30
+      - GigabitEthernet0/1.40
+access_lists:
+- name: STUDENT_SCHOOL_ACCESS
+  interface: GigabitEthernet0/1.10
+  direction: in
+  rules:
+  - seq: 10
+    action: permit
+    protocol: tcp
+    source: 192.168.10.0/24
+    destination: 192.168.30.10/32
+    destination_port: 443
+  - seq: 20
+    action: deny
+    protocol: ip
+    source: 192.168.10.0/24
+    destination: 192.168.30.0/24
+  - seq: 30
+    action: deny
+    protocol: ip
+    source: 192.168.10.0/24
+    destination: 192.168.20.0/24
+  - seq: 40
+    action: deny
+    protocol: ip
+    source: 192.168.10.0/24
+    destination: 192.168.40.0/24
+  - seq: 50
+    action: deny
+    protocol: ip
+    source: 192.168.10.0/24
+    destination: 10.0.0.0/8
+  - seq: 100
+    action: deny
+    protocol: ip
+    source: 192.168.10.0/24
+    destination: any
+  device: R4
+- name: TEACHER_SCHOOL_ACCESS
+  interface: GigabitEthernet0/1.20
+  direction: in
+  rules:
+  - seq: 10
+    action: permit
+    protocol: tcp
+    source: 192.168.20.0/24
+    destination: 192.168.30.10/32
+    destination_port: 443
+  - seq: 20
+    action: permit
+    protocol: icmp
+    source: 192.168.20.0/24
+    destination: 192.168.30.10/32
+  - seq: 30
+    action: deny
+    protocol: ip
+    source: 192.168.20.0/24
+    destination: 192.168.40.0/24
+  - seq: 40
+    action: deny
+    protocol: ip
+    source: 192.168.20.0/24
+    destination: 192.168.10.0/24
+  - seq: 50
+    action: deny
+    protocol: ip
+    source: 192.168.20.0/24
+    destination: 192.168.30.0/24
+  - seq: 100
+    action: deny
+    protocol: ip
+    source: 192.168.20.0/24
+    destination: any
+  device: R4
+- name: SERVICE_ADMIN_PROTECTION
+  interface: GigabitEthernet0/1.30
+  direction: in
+  rules:
+  - seq: 10
+    action: permit
+    protocol: tcp
+    source: 192.168.30.10/32
+    source_port: 443
+    destination: 192.168.40.0/24
+    tcp_flags: established
+  - seq: 20
+    action: deny
+    protocol: ip
+    source: 192.168.30.0/24
+    destination: 192.168.40.0/24
+  - seq: 100
+    action: permit
+    protocol: ip
+    source: 192.168.30.0/24
+    destination: any
+  device: R5
+verification:
+- id: neighbors_R1
+  kind: adjacency
+  device: R1
+  protocol: eigrp
+  expected_neighbors:
+  - 10.0.12.2
+  - 10.0.13.2
+- id: neighbors_R2
+  kind: adjacency
+  device: R2
+  protocol: eigrp
+  expected_neighbors:
+  - 10.0.12.1
+  - 10.0.23.2
+  - 10.0.24.2
+- id: neighbors_R3
+  kind: adjacency
+  device: R3
+  protocol: eigrp
+  expected_neighbors:
+  - 10.0.13.1
+  - 10.0.23.1
+  - 10.0.35.2
+- id: neighbors_R4
+  kind: adjacency
+  device: R4
+  protocol: eigrp
+  expected_neighbors:
+  - 10.0.24.1
+- id: neighbors_R5
+  kind: adjacency
+  device: R5
+  protocol: eigrp
+  expected_neighbors:
+  - 10.0.35.1
+- id: remote_route
+  kind: route
+  device: R4
+  network: 192.168.30.0/24
+  protocol: eigrp
+- id: vlans
+  kind: vlans
+- id: end_to_end
+  kind: ping
+  source: PC2
+  destination: 192.168.30.10
+  expect: allow
+- id: https_PC1
+  kind: http
+  source: PC1
+  destination: 192.168.30.10
+  port: 443
+  tls: true
+  expect: allow
+  status_code: 200
+- id: https_PC2
+  kind: http
+  source: PC2
+  destination: 192.168.30.10
+  port: 443
+  tls: true
+  expect: allow
+  status_code: 200
+- id: https_PC4
+  kind: http
+  source: PC4
+  destination: 192.168.30.10
+  port: 443
+  tls: true
+  expect: allow
+  status_code: 200
+- id: blocked_PC1_PC3
+  kind: tcp
+  source: PC1
+  destination: 192.168.30.10
+  expect: deny
+  positive_control: https_PC1
+  deny_counter:
+    device: R4
+    acl: STUDENT_SCHOOL_ACCESS
+    sequence: 20
+  port: 22
+- id: blocked_PC1_PC2
+  kind: ping
+  source: PC1
+  destination: 192.168.20.10
+  expect: deny
+  positive_control: https_PC1
+  deny_counter:
+    device: R4
+    acl: STUDENT_SCHOOL_ACCESS
+    sequence: 30
+- id: blocked_PC1_PC4
+  kind: ping
+  source: PC1
+  destination: 192.168.40.10
+  expect: deny
+  positive_control: https_PC1
+  deny_counter:
+    device: R4
+    acl: STUDENT_SCHOOL_ACCESS
+    sequence: 40
+- id: blocked_PC2_PC4
+  kind: tcp
+  source: PC2
+  destination: 192.168.40.10
+  expect: deny
+  positive_control: https_PC2
+  deny_counter:
+    device: R4
+    acl: TEACHER_SCHOOL_ACCESS
+    sequence: 30
+  port: 22
+- id: blocked_PC3_PC4
+  kind: tcp
+  source: PC3
+  destination: 192.168.40.10
+  expect: deny
+  positive_control: https_PC4
+  deny_counter:
+    device: R5
+    acl: SERVICE_ADMIN_PROTECTION
+    sequence: 20
+  port: 22
+- id: ssh_R1
+  kind: tcp
+  source: PC4
+  destination: 10.0.12.1
+  port: 22
+  banner: SSH-
+  expect: allow
+- id: ssh_R2
+  kind: tcp
+  source: PC4
+  destination: 10.0.12.2
+  port: 22
+  banner: SSH-
+  expect: allow
+- id: ssh_R3
+  kind: tcp
+  source: PC4
+  destination: 10.0.13.2
+  port: 22
+  banner: SSH-
+  expect: allow
+- id: ssh_R4
+  kind: tcp
+  source: PC4
+  destination: 10.0.24.2
+  port: 22
+  banner: SSH-
+  expect: allow
+- id: ssh_R5
+  kind: tcp
+  source: PC4
+  destination: 10.0.35.2
+  port: 22
+  banner: SSH-
+  expect: allow
+performance:
+  ping_check: end_to_end
+  adjacency_checks:
+  - neighbors_R1
+  - neighbors_R2
+  - neighbors_R3
+  - neighbors_R4
+  - neighbors_R5
+  stable_samples: 2
+  timeout: 180
