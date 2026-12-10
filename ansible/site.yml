@@ -1,0 +1,35 @@
+- name: Apply validated network intent over SSH
+  hosts: network
+  gather_facts: false
+  tasks:
+    - name: Read the frozen run variables
+      ansible.builtin.include_vars:
+        file: "{{ artifact_dir }}/host_vars/{{ inventory_hostname }}.yml"
+    - name: Back up configuration before deployment
+      cisco.ios.ios_config:
+        backup: true
+        backup_options:
+          dir_path: "{{ run_dir }}/backups"
+          filename: "{{ inventory_hostname }}.cfg"
+      no_log: true
+    - name: Remove previously managed state for changed requirements
+      cisco.ios.ios_config:
+        lines: "{{ cleanup_by_device[inventory_hostname] }}"
+      when: cleanup_by_device[inventory_hostname] | length > 0
+    - name: Apply VLANs, interfaces, routing and ordered ACLs
+      cisco.ios.ios_config:
+        content: "{{ lookup('ansible.builtin.file', artifact_dir + '/rendered/' + inventory_hostname + '.cfg') }}"
+        save_when: modified
+
+- name: Configure declared Linux host interfaces through Ansible
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Set host interface addresses and gateways
+      ansible.builtin.command:
+        argv: "{{ item.argv }}"
+      loop: "{{ endpoint_commands }}"
+      loop_control:
+        label: "{{ item.name }}"
+      changed_when: true
